@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { selectStreamSource, dispatchStream } = require('../dist/utils/stream-routing.js');
+const { selectStreamSource, dispatchStream, dispatchMeta } = require('../dist/utils/stream-routing.js');
 
 const cases = [
   ['tt1234567', 'imdb'],
@@ -59,4 +59,12 @@ test('ANI-T07 — propaga falha do adaptador selecionado, sem fallback silencios
     }),
     /imdb indisponível/,
   );
+});
+
+test('metadados IMDb sem resultado mantêm o envelope meta e dispensam o scraper', async () => {
+  for (const id of ['tt1234567', 'tt1234567:1:2']) {
+    assert.deepEqual(await dispatchMeta(id, () => assert.fail('chamada indevida')), { meta: null });
+  }
+  const local = { meta: { id: 'anime123', type: 'series' } };
+  assert.equal(await dispatchMeta('anime123', async () => local), local);
 });

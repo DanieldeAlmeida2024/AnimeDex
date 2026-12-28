@@ -17,3 +17,12 @@ export function dispatchStream<T>(
 ): Promise<T> {
   return adapters[selectStreamSource(id)]();
 }
+
+/** O catálogo legado não fornece metadados próprios para títulos IMDb. */
+export async function dispatchMeta<T>(
+  id: string,
+  animefire: () => Promise<{ meta: T }>,
+): Promise<{ meta: T | null }> {
+  if (selectStreamSource(id) === 'imdb') return { meta: null };
+  return animefire();
+}

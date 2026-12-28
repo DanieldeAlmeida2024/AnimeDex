@@ -9,7 +9,7 @@ import { PrismaClient } from '@prisma/client';
 import { scraperTorrentsStreams } from './services/scraperStream';
 import { animeFireHeadler, animeFireMetaHeadler } from './providers/animeFire/addon';
 import { scraperAnimeFireStreams } from './services/scraperAnimeFireStream';
-import { dispatchStream } from './utils/stream-routing';
+import { dispatchStream, dispatchMeta } from './utils/stream-routing';
 
 dotenv.config();
 const prisma = new PrismaClient();
@@ -22,15 +22,7 @@ builder.defineCatalogHandler(async ({ type, id, extra }: { type: string; id: str
 });
 
 builder.defineMetaHandler(async ({ id, type }: { id: string; type: string }) => {
-        const isImdbIdOnly = /^tt\d+$/.test(id);
-        const isStremioImdbEpisodeId = /^tt\d+:\d+:\d+$/.test(id);
-        if (isImdbIdOnly || isStremioImdbEpisodeId) {
-
-        }else{
-            const result = await animeFireMetaHeadler(id, type);
-            return Promise.resolve(result);
-        }
-        return []
+    return dispatchMeta(id, () => animeFireMetaHeadler(id, type));
 });
 
 builder.defineStreamHandler(async ({ id, type, season, episode }: { id: string; type: "series" | "movie", season?: number, episode?: number }) => {
