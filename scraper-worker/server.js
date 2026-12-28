@@ -1,6 +1,6 @@
 const express = require('express');
 const puppeteer = require('puppeteer');
-const cheerio = require('cheerio');
+const { normalizarHtml } = require('./security/normalizar-html.cjs');
 const { verificarTokenWorker } = require('./security/worker-token.cjs');
 
 const app = express();
@@ -122,10 +122,8 @@ async function render(rawUrl) {
     if (navigationError) throw navigationError;
     await new Promise(resolve => setTimeout(resolve, 2000));
     const html = await page.content();
-    const $ = cheerio.load(html);
-    $('script, noscript').remove();
     if (!html || html.length < 100) throw navigationError || new Error('HTML vazio após navegação');
-    return $.html();
+    return normalizarHtml(html);
   } finally {
     await page.close().catch(() => {});
   }
@@ -145,9 +143,7 @@ async function fetchRenderedHtml(rawUrl) {
   if (!response.ok) throw new Error(`HTTP ${response.status} em fetch direto`);
   const html = await response.text();
   if (html.length < 100 || /cf-chl-|challenge-platform|just a moment/i.test(html)) throw new Error('resposta exige navegador');
-  const $ = cheerio.load(html);
-  $('script, noscript').remove();
-  return $.html();
+  return normalizarHtml(html);
 }
 
 async function fetchAnimeApi(path) {

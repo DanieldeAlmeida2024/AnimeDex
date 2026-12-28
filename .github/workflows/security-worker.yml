@@ -55,6 +55,8 @@ jobs:
       - name: Instalar exatamente o lock sem executar scripts de instalação no runner
         run: npm ci --omit=dev --ignore-scripts
       - name: Validar dependências carregáveis
-        run: node -e "require('puppeteer');require('express');require('cheerio')"
+        run: node -e "require('puppeteer');require('express');require('parse5')"
+      - name: Conferir HTML de páginas locais sem acesso ao provedor
+        run: node --test tests/html.cjs
       - name: Falhar para avisos moderados ou mais graves
         run: npm audit --omit=dev --audit-level=moderate

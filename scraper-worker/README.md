@@ -5,7 +5,7 @@ Worker opcional para páginas que só funcionam corretamente com DOM renderizado
 Ele mantém as dependências do fluxo original:
 
 - **Puppeteer** para JavaScript, redirecionamentos e DOM renderizado;
-- **Cheerio** para normalizar o HTML renderizado;
+- **parse5** para normalizar o HTML das duas rotas de coleta e remover `script` e `noscript` antes da extração de dados. Confira com `node --test tests/html.cjs` após `npm ci`;
 - Express para expor uma API interna pequena.
 
 ## Execução
